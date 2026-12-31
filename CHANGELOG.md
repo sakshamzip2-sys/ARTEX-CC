@@ -8,6 +8,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Importing nmap XML with `ingest_scanner_output` keeps the product, version, extra info and CPE names that `-sV` detects, in a new `software` field of the service asset. They were dropped, so a scan that found `Apache httpd 2.4.49 (Unix) PHP/7.4.33` recorded only that a web server was there. The field is replaced as a whole, so a version never stays behind when the product changes, and a scan that detects no software leaves it alone. `insert_assets` accepts it, and `list_assets` finds it with `software=`; match the parts separately, as in `software=Apache AND software=2.4.49`, since nmap calls that product `Apache httpd`. nmap's greppable output joins product, version and extra info into one string, so nothing is kept from it.
 
+### Fixed
+- `ingest_scanner_output` stores the address that httpx reports in `host_ip` as the service's IP (#856). Since httpx 1.7.3 the `host` field holds the host name, and that was stored as the IP. Output of older versions still works, and a service with no address in the output is imported without an IP. Importing output that has the address again corrects services stored with a host name.
+
 ## [0.16.0] - 2026-12-30
 
 ### Upgrade notes
